@@ -1,0 +1,41 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f0f2f5; min-height: 100vh; }
+.adm-header { background: #131921; color: white; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+.adm-header h1 { font-size: 18px; font-weight: 500; }
+.adm-header a { color: #f0c14b; font-size: 13px; text-decoration: none; }
+.adm-header a:hover { text-decoration: underline; }
+.adm-body { max-width: 1100px; margin: 28px auto; padding: 0 20px; }
+.adm-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.adm-top h2 { font-size: 22px; color: #111; }
+.btn-new { background: #f0c14b; border: 1px solid #a88734; border-radius: 4px; padding: 9px 18px; font-size: 14px; font-weight: bold; cursor: pointer; transition: background .2s; }
+.btn-new:hover { background: #daa520; }
+.msg { padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; font-size: 13px; display: none; }
+.msg.success { background: #f0fef4; border: 1px solid #5cb85c; color: #276227; }
+.msg.error   { background: #fef0f0; border: 1px solid #d9534f; color: #c40000; }
+table { width: 100%; border-collapse: collapse; background: white; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+thead { background: #232f3e; color: white; }
+th { padding: 12px 14px; text-align: left; font-size: 13px; font-weight: 600; }
+td { padding: 11px 14px; font-size: 13px; border-bottom: 1px solid #eee; vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafafa; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; }
+.badge-cat { background: #e8f4fd; color: #1a6eb5; }
+.btn-edit { background: #0066c0; color: white; border: none; border-radius: 3px; padding: 5px 12px; font-size: 12px; cursor: pointer; margin-right: 5px; }
+.btn-edit:hover { background: #004a8d; }
+.btn-del  { background: #d9534f; color: white; border: none; border-radius: 3px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+.btn-del:hover  { background: #a52925; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
+.modal-overlay.active { display: flex; }
+.modal { background: white; border-radius: 8px; padding: 28px; width: 480px; max-width: 95vw; max-height: 90vh; overflow-y: auto; }
+.modal h3 { font-size: 18px; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+.modal .form-group { margin-bottom: 14px; }
+.modal label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; }
+.modal input, .modal textarea, .modal select { width: 100%; padding: 8px 10px; border: 1px solid #a6a6a6; border-radius: 4px; font-size: 14px; }
+.modal input:focus, .modal textarea:focus { outline: none; border-color: #f90; }
+.modal textarea { resize: vertical; min-height: 70px; }
+.modal-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.btn-save   { background: #f0c14b; border: 1px solid #a88734; border-radius: 4px; padding: 9px 20px; font-size: 14px; font-weight: bold; cursor: pointer; }
+.btn-cancel { background: white; border: 1px solid #aaa; border-radius: 4px; padding: 9px 20px; font-size: 14px; cursor: pointer; }
+.auth-warn { background: #fff3cd; border: 1px solid #f0c14b; padding: 16px; border-radius: 6px; margin-bottom: 20px; font-size: 14px; }
+.auth-warn a { color: #c45500; font-weight: bold; }
+.loading { text-align: center; padding: 40px; color: #777; }

@@ -1,0 +1,458 @@
+/* ===== RESET BÁSICO ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background-color: #eaeded;
+}
+
+/* ================================================
+   HEADER PRINCIPAL (barra negra de Amazon)
+   ================================================ */
+.main-header {
+    background-color: #131921;
+    color: white;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Logo de Amazon */
+.logo-link { display: flex; align-items: center; }
+.amazon-logo {
+    width: 100px;
+    margin-top: 4px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    padding: 2px;
+    border-radius: 2px;
+}
+.amazon-logo:hover { border-color: white; }
+
+/* ---- Buscador central ---- */
+.nav-search {
+    flex-grow: 1;
+    display: flex;
+    height: 40px;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+/* Selector de categoría a la izquierda del buscador */
+.search-category {
+    background-color: #f3f3f3;
+    border: none;
+    padding: 0 8px;
+    font-size: 12px;
+    color: #333;
+    cursor: pointer;
+    border-right: 1px solid #cdcdcd;
+    min-width: 70px;
+}
+.search-category:hover { background-color: #e6e6e6; }
+
+/* Campo de texto del buscador */
+.nav-search input {
+    flex-grow: 1;
+    padding: 0 12px;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    color: #0f1111;
+}
+
+/* Lupa naranja */
+.search-btn {
+    background-color: #febd69;
+    border: none;
+    width: 46px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+.search-btn:hover { background-color: #f3a847; }
+.icon-search { width: 20px; }
+
+/* ---- Parte derecha del header ---- */
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+/* Elemento genérico de la derecha (idioma, cuenta, pedidos) */
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 6px 4px;
+    border: 2px solid transparent;
+    border-radius: 2px;
+    color: white;
+    white-space: nowrap;
+}
+.nav-item:hover { border-color: white; }
+.nav-item a { text-decoration: none; color: inherit; display: block; }
+
+/* Bandera de idioma */
+.flag-icon {
+    width: 24px;
+    height: 16px;
+    object-fit: cover;
+    border-radius: 2px;
+}
+.lang-text { font-size: 13px; font-weight: bold; }
+.arrow-down { font-size: 10px; }
+
+/* Cuenta y listas (tiene dos líneas de texto) */
+.nav-account { flex-direction: column; align-items: flex-start; gap: 0; }
+.nav-top-text    { font-size: 12px; color: #ccc; }
+.nav-bottom-text { font-size: 13px; font-weight: bold; }
+
+/* Carrito */
+.nav-cart-link { text-decoration: none; color: white; }
+.nav-cart {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    padding: 6px 4px;
+    border: 2px solid transparent;
+    border-radius: 2px;
+    cursor: pointer;
+}
+.nav-cart:hover { border-color: white; }
+.cart-icon-wrapper { position: relative; }
+.icon-cart { width: 38px; }
+.cart-badge {
+    position: absolute;
+    top: -4px;
+    left: 14px;
+    color: #f08804;
+    font-weight: bold;
+    font-size: 16px;
+}
+.cart-text { font-size: 13px; font-weight: bold; }
+
+/* ================================================
+   BARRA SECUNDARIA (debajo del header, más oscura)
+   ================================================ */
+.sub-nav {
+    background-color: #232f3e;
+    color: white;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    overflow-x: auto;
+}
+
+.sub-nav-left {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: nowrap;
+}
+
+/* Links de la barra secundaria */
+.sub-nav-link {
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    padding: 6px 8px;
+    border-radius: 2px;
+    border: 2px solid transparent;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.sub-nav-link:hover { border-color: white; }
+.menu-link { font-weight: bold; }
+.icon-menu { width: 20px; filter: invert(1); }
+
+/* Subtotal y botón vaciar en la parte derecha */
+.sub-nav-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+.btn-vaciar {
+    background-color: #eaeded;
+    color: #333;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 13px;
+}
+.btn-vaciar:hover { background-color: #d5d9d9; }
+
+/* ================================================
+   LAYOUT GENERAL DEL CONTENIDO
+   ================================================ */
+main {
+    padding: 20px;
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+.seccion-titulo {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f1111;
+    margin-bottom: 16px;
+}
+
+/* ================================================
+   SECCIÓN 1: CARRUSEL DE DESTACADOS
+   ================================================ */
+.seccion-destacados {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+}
+
+/* Wrapper que coloca las flechas a los lados del grid */
+.carrusel-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Las 4 tarjetas en fila */
+.carrusel-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    flex-grow: 1;
+}
+
+/* Flechas de navegación */
+.carrusel-btn {
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    font-size: 26px;
+    cursor: pointer;
+    flex-shrink: 0;
+    line-height: 1;
+    transition: background 0.2s;
+}
+.carrusel-btn:hover:not(:disabled) { background-color: #febd69; }
+.carrusel-btn:disabled { opacity: 0.3; cursor: default; }
+
+/* Texto "Mostrando X-Y de Z" */
+.carrusel-info {
+    text-align: center;
+    margin-top: 12px;
+    font-size: 13px;
+    color: #666;
+}
+
+/* ================================================
+   SECCIÓN 2: CATÁLOGO COMPLETO
+   ================================================ */
+.seccion-catalogo {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+/* Cabecera del catálogo: título a la izquierda, selector a la derecha */
+.catalogo-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Botones de cantidad (4 / 6 / 10) */
+.selector-cantidad {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #555;
+}
+
+.botones-cantidad {
+    display: flex;
+    gap: 6px;
+}
+
+.btn-cantidad {
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 5px 12px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.btn-cantidad:hover { background-color: #febd69; border-color: #f3a847; }
+.btn-cantidad.activo {
+    background-color: #ffd814;
+    border-color: #f3a847;
+    font-weight: bold;
+}
+
+/* Grid de productos (se adapta a la cantidad elegida) */
+.productos-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+/* ================================================
+   TARJETA DE PRODUCTO (usada en ambas secciones)
+   ================================================ */
+.producto-card {
+    background: white;
+    padding: 18px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    border: 1px solid #e7e7e7;
+    transition: box-shadow 0.2s;
+}
+.producto-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.18); }
+
+.producto-emoji  { 
+    font-size: 72px; 
+    margin-bottom: 10px; 
+    height: 120px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+}
+.producto-emoji img { 
+    max-height: 100%; 
+    max-width: 100%; 
+    object-fit: contain; 
+}
+.producto-nombre { font-size: 15px; margin-bottom: 8px; color: #0f1111; min-height: 40px; }
+.producto-precio { font-size: 22px; font-weight: bold; color: #B12704; margin-bottom: 14px; }
+
+/* Botón "Agregar al carrito" de cada tarjeta */
+.btn-agregar {
+    background-color: #ffd814;
+    border: 1px solid #fcd200;
+    padding: 9px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+.btn-agregar:hover { background-color: #f7ca00; }
+.icon-check { width: 16px; }
+
+/* ================================================
+   ESPECÍFICO (PRODUCT DETAILS PAGE)
+   ================================================ */
+.product-detail-container {
+    display: grid;
+    grid-template-columns: 2fr 3fr 250px;
+    gap: 30px;
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+.product-detail-image-box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f8f8f8;
+    border-radius: 8px;
+    font-size: 150px;
+    min-height: 400px;
+}
+.product-detail-info h1 {
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.3;
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+.product-detail-category {
+    color: #007185;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+.product-detail-price {
+    font-size: 28px;
+    color: #b12704;
+    margin: 20px 0;
+}
+.product-detail-desc {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #0f1111;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+}
+.product-detail-buybox {
+    border: 1px solid #d5d9d9;
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-self: start;
+}
+.product-detail-buybox .price {
+    font-size: 24px;
+    color: #b12704;
+}
+.product-detail-buybox .stock {
+    color: #007600;
+    font-size: 18px;
+    font-weight: 400;
+}
+.product-detail-buybox .btn-agregar {
+    font-size: 15px;
+    padding: 10px;
+    border-radius: 20px;
+    background-color: #ffd814;
+    border-color: #fcd200;
+    width: 100%;
+}
+.product-detail-buybox .btn-agregar:hover {
+    background-color: #f7ca00;
+}
+
+@media (max-width: 900px) {
+    .product-detail-container {
+        grid-template-columns: 1fr;
+    }
+    .product-detail-image-box {
+        min-height: 250px;
+        font-size: 100px;
+    }
+}

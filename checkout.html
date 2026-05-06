@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="checkout.title">Amazon - Tramitar Pedido</title>
+    <link rel="stylesheet" href="./css/checkout.css">
+
+</head>
+<body>
+    <header class="checkout-header">
+        <a href="index.html"><img src="img/amazon-logo.png" alt="Amazon"></a>
+        <h1 data-i18n="checkout.heading">Tramitación del pedido</h1>
+    </header>
+
+    <div class="checkout-body">
+        <div>
+            <div id="loginWarningCard" class="checkout-card" style="display:none;">
+                <div class="login-warning">
+                    <span data-i18n="checkout.loginRequired">Para tramitar tu pedido necesitas</span>
+                    <a href="login.html" data-i18n="checkout.loginLink">iniciar sesión</a> <span data-i18n="checkout.loginOr">o</span>
+                    <a href="registro.html" data-i18n="checkout.registerLink">crear una cuenta</a>.
+                </div>
+            </div>
+
+            <div class="checkout-card">
+                <h2 data-i18n="checkout.shippingAddress">1. Datos de envío y pago</h2>
+                <div id="errorMsg" class="msg-error"></div>
+                <div id="successMsg" class="msg-success"></div>
+                <form id="checkoutForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName" data-i18n="checkout.firstName">Nombre</label>
+                            <input type="text" id="firstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName" data-i18n="checkout.lastName">Apellidos</label>
+                            <input type="text" id="lastName" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="address" data-i18n="checkout.address">Dirección completa</label>
+                        <input type="text" id="address" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email" data-i18n="checkout.email">Correo electrónico</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="accountNumber" data-i18n="checkout.accountNumber">Número de cuenta (IBAN)</label>
+                        <input type="text" id="accountNumber" placeholder="ES00 0000 0000 0000 0000 0000" required>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <aside class="order-summary">
+            <h2 data-i18n="checkout.summary">Resumen del pedido</h2>
+            <div id="summaryItems"></div>
+            <div class="summary-item total">
+                <span data-i18n="checkout.total">Total</span>
+                <span id="summaryTotal">0.00 €</span>
+            </div>
+            <button class="btn-place-order" id="btnPlaceOrder" data-i18n="checkout.placeOrder">Realizar pedido</button>
+        </aside>
+    </div>
+
+    <script src="./js/i18n.js"></script>
+    <script>
+        const API = 'http://127.0.0.1:8000/api';
+        const carrito  = JSON.parse(localStorage.getItem('carrito_amazon') || '[]');
+        const token    = localStorage.getItem('auth_token');
+        const authUser = JSON.parse(localStorage.getItem('auth_user') || 'null');
+
+        if (!token) document.getElementById('loginWarningCard').style.display = 'block';
+        if (authUser) document.getElementById('email').value = authUser.email || '';
+
+        const summaryItems = document.getElementById('summaryItems');
+        let total = 0;
+        if (carrito.length === 0) {
+            summaryItems.innerHTML = '<p style="font-size:13px;color:#555;">Tu carrito está vacío.</p>';
+        } else {
+            carrito.forEach(p => {
+                total += p.precio;
+                summaryItems.innerHTML += `<div class="summary-product">${p.nombre} — <b>${p.precio.toFixed(2)} €</b></div>`;
+            });
+        }
+        document.getElementById('summaryTotal').textContent = total.toFixed(2) + ' €';
+
+        window.addEventListener('langChanged', () => {
+            location.reload(); // Easier to reload here to reset summary logic
+        });
+
+        document.getElementById('btnPlaceOrder').addEventListener('click', async () => {
+            if (!token) { alert('Debes iniciar sesión.'); window.location.href = 'login.html'; return; }
+            if (carrito.length === 0) { alert('Tu carrito está vacío.'); return; }
+
+            const errorMsg   = document.getElementById('errorMsg');
+            const successMsg = document.getElementById('successMsg');
+            const btn        = document.getElementById('btnPlaceOrder');
+            errorMsg.style.display = successMsg.style.display = 'none';
+
+            const firstName     = document.getElementById('firstName').value.trim();
+            const lastName      = document.getElementById('lastName').value.trim();
+            const address       = document.getElementById('address').value.trim();
+            const email         = document.getElementById('email').value.trim();
+            const accountNumber = document.getElementById('accountNumber').value.trim();
+
+            if (!firstName || !lastName || !address || !email || !accountNumber) {
+                errorMsg.textContent = 'Por favor, completa todos los campos.';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            btn.disabled    = true;
+            btn.textContent = 'Procesando...';
+
+            try {
+                const response = await fetch(`${API}/checkout`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ first_name: firstName, last_name: lastName, address, email, account_number: accountNumber, items: carrito })
+                });
+                const data = await response.json();
+                const lang = typeof getCurrentLang === 'function' ? getCurrentLang() : 'es';
+                const t = TRANSLATIONS[lang] || TRANSLATIONS.es;
+
+                if (!response.ok) {
+                    errorMsg.textContent = data.message || t.checkout.error;
+                    errorMsg.style.display = 'block';
+                    btn.disabled = false;
+                    btn.textContent = t.checkout.placeOrder;
+                } else {
+                    successMsg.textContent = `${t.checkout.success} (#${data.order_id})`;
+                    successMsg.style.display = 'block';
+                    localStorage.removeItem('carrito_amazon');
+                    setTimeout(() => window.location.href = 'perfil.html', 2200);
+                }
+            } catch (err) {
+                const lang = typeof getCurrentLang === 'function' ? getCurrentLang() : 'es';
+                const t = TRANSLATIONS[lang] || TRANSLATIONS.es;
+                errorMsg.textContent = t.auth.connError;
+                errorMsg.style.display = 'block';
+                btn.disabled = false;
+                btn.textContent = t.checkout.placeOrder;
+            }
+        });
+    </script>
+</body>
+</html>

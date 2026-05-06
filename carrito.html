@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="cart.browserTitle">Carrito de Compras - Amazon</title>
+    <link rel="stylesheet" href="./css/carrito.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="nav-left">
+            <div class="menu-btn">
+                <img src="img/apartados-icono.png" alt="Menú" class="icon-menu">
+            </div>
+            <a href="index.html">
+                <img src="img/amazon-logo.png" alt="Amazon Logo" class="amazon-logo">
+            </a>
+        </div>
+
+        <div class="nav-search">
+            <input type="text" id="searchInput" placeholder="Buscar productos..." data-i18n-placeholder="nav.search">
+            <button id="searchBtn" class="search-btn">
+                <img src="img/lupa_sin_fondo.png" alt="Buscar" class="icon-search">
+            </button>
+        </div>
+
+        <div class="nav-right">
+            <div class="nav-cart">
+                <div class="cart-icon-wrapper">
+                    <img src="img/carrito-icono.png" alt="Carrito" class="icon-cart">
+                    <span id="cartCount" class="cart-badge">0</span>
+                </div>
+                <strong data-i18n="nav.cart">Carrito</strong>
+            </div>
+        </div>
+    </header>
+
+    <main class="carrito-container">
+        <div class="carrito-lista">
+            <h1 data-i18n="cart.title">Cesta de la compra</h1>
+            <a href="index.html" class="link-seguir" data-i18n="cart.continue">Seguir comprando</a>
+            <hr class="divisor-principal">
+            
+            <div id="cartItemsContainer">
+                </div>
+        </div>
+
+        <div class="carrito-resumen">
+            <div class="resumen-box">
+                <div class="checkout-info">
+                    <img src="img/check-icono.png" alt="Check" class="icon-check-small">
+                    <span class="envio-gratis-text" data-i18n="cart.freeShipping">Tu pedido es elegible para envío GRATIS.</span>
+                </div>
+                
+                <h2 class="subtotal-texto"><span data-i18n="nav.subtotal">Subtotal</span> (<span id="resumenCount">0</span> <span data-i18n="cart.products">productos</span>): <strong class="precio-final"><span id="cartTotal">0.00</span> €</strong></h2>
+                
+                <button class="btn-tramitar" data-i18n="cart.checkout">Tramitar pedido</button>
+                <button id="btnVaciar" class="btn-vaciar-cesta" data-i18n="nav.clearCart">Vaciar Cesta</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="./js/i18n.js"></script>
+    <script src="./js/app3.js"></script>
+</body>
+</html>

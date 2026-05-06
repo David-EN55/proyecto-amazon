@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="home.browserTitle">Amazon - Inicio</title>
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+
+<body>
+
+    <header class="main-header">
+
+        <div class="nav-left">
+            <a href="index.html" class="logo-link">
+                <img src="img/amazon-logo.png" alt="Amazon Logo" class="amazon-logo">
+            </a>
+        </div>
+
+        <div class="nav-search">
+            <select class="search-category" id="selectCategoria">
+                <option value="all" data-i18n="categories.all">Todos los productos</option>
+                <option value="Electrónica" data-i18n="categories.electronics">Electrónica</option>
+                <option value="Libros" data-i18n="categories.books">Libros</option>
+                <option value="Ropa" data-i18n="categories.clothing">Ropa</option>
+                <option value="Accesorios" data-i18n="categories.accessories">Accesorios</option>
+                <option value="Audio" data-i18n="categories.audio">Audio</option>
+            </select>
+            <input type="text" id="searchInput" placeholder="Buscar en Amazon.es" data-i18n-placeholder="nav.search">
+            <button class="search-btn">
+                <img src="img/lupa_sin_fondo.png" alt="Buscar" class="icon-search">
+            </button>
+        </div>
+
+        <div class="nav-right">
+
+            <div class="nav-item">
+                <img src="img/bandera-es.png" alt="ES" class="flag-icon">
+                <span class="lang-text">ES</span>
+                <span class="arrow-down">▾</span>
+            </div>
+
+            <div class="nav-item nav-account" id="navAccount">
+                <a href="login.html" style="color: white; text-decoration: none;">
+                    <span class="nav-top-text" id="navUserName" data-i18n="nav.hello">Hola, identifícate</span>
+                    <span class="nav-bottom-text" data-i18n="nav.account">Cuenta y listas <span
+                            class="arrow-down">▾</span></span>
+                </a>
+            </div>
+
+            <div class="nav-item" id="btnOrders">
+                <span class="nav-top-text" data-i18n="nav.returns">Devoluciones</span>
+                <span class="nav-bottom-text" data-i18n="nav.orders">y Pedidos</span>
+            </div>
+
+            <a href="carrito.html" class="nav-cart-link">
+                <div class="nav-cart">
+                    <div class="cart-icon-wrapper">
+                        <img src="img/carrito-icono.png" alt="Carrito" class="icon-cart">
+                        <span id="cartCount" class="cart-badge">0</span>
+                    </div>
+                    <span class="cart-text" data-i18n="nav.cart">Cesta</span>
+                </div>
+            </a>
+        </div>
+    </header>
+
+    <nav class="sub-nav">
+        <div class="sub-nav-left">
+            <a href="#" class="sub-nav-link menu-link filter-link" data-category="all">
+                <img src="img/apartados-icono.png" alt="Menú" class="icon-menu">
+                <span data-i18n="nav.allShort">Todos</span>
+            </a>
+            <a href="#" class="sub-nav-link" data-i18n="nav.deals">Hoy en Oferta</a>
+            <a href="#" class="sub-nav-link" data-i18n="nav.customerService">Servicio al Cliente</a>
+            <a href="#" class="sub-nav-link filter-link" data-category="Electrónica"
+                data-i18n="categories.electronics">Electrónica</a>
+            <a href="#" class="sub-nav-link filter-link" data-category="Libros" data-i18n="categories.books">Libros</a>
+            <a href="#" class="sub-nav-link filter-link" data-category="Ropa" data-i18n="categories.clothing">Moda</a>
+            <a href="#" class="sub-nav-link filter-link" data-category="Hogar" data-i18n="categories.home">Hogar y
+                cocina</a>
+            <a href="#" class="sub-nav-link" data-i18n="nav.giftCards">Tarjetas de regalo</a>
+        </div>
+        <div class="sub-nav-right">
+            <span data-i18n="nav.subtotal">Subtotal</span>: <strong><span id="cartTotal">0.00</span> €</strong></span>
+            <button id="btnVaciar" class="btn-vaciar" data-i18n="nav.clearCart">Vaciar carrito</button>
+        </div>
+    </nav>
+
+    <main>
+
+        <section class="seccion-destacados">
+            <h2 class="seccion-titulo" data-i18n="home.featured">Productos Destacados</h2>
+
+            <div class="carrusel-wrapper">
+                <button id="btnAnterior" class="carrusel-btn carrusel-btn-izq">&#8249;</button>
+
+                <div class="carrusel-grid" id="carruselGrid"></div>
+
+                <button id="btnSiguiente" class="carrusel-btn carrusel-btn-der">&#8250;</button>
+            </div>
+
+            <p class="carrusel-info" id="carruselInfo"></p>
+        </section>
+
+        <section class="seccion-catalogo">
+            <div class="catalogo-header">
+                <h2 class="seccion-titulo" data-i18n="home.catalog">Todos los Productos</h2>
+
+                <div class="selector-cantidad">
+                    <label for="productosPerPage" data-i18n="home.show">Ver de:</label>
+                    <div class="botones-cantidad">
+                        <button class="btn-cantidad activo" onclick="cambiarCantidad(4)">4</button>
+                        <button class="btn-cantidad" onclick="cambiarCantidad(6)">6</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="productos-grid" id="productosGrid"></div>
+        </section>
+
+    </main>
+
+    <script src="./js/i18n.js"></script>
+    <script src="./js/app.js"></script>
+</body>
+
+</html>

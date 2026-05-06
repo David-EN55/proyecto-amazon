@@ -1,0 +1,96 @@
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+body { background-color: #eaeded; }
+
+/* Header (Mismos estilos de siempre) */
+.main-header {
+    background-color: #131921; color: white; padding: 10px 20px;
+    display: flex; align-items: center; gap: 20px;
+}
+.nav-left { display: flex; align-items: center; gap: 15px; }
+.icon-menu { width: 25px; cursor: pointer; }
+.amazon-logo { width: 100px; margin-top: 5px; cursor: pointer; }
+.nav-search { flex-grow: 1; display: flex; height: 40px; }
+.nav-search input { flex-grow: 1; padding: 0 15px; border-radius: 4px 0 0 4px; border: none; outline: none; }
+.search-btn { background-color: #febd69; border: none; width: 45px; border-radius: 0 4px 4px 0; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+.icon-search { width: 20px; }
+.nav-right { display: flex; align-items: center; gap: 20px; }
+.nav-cart { display: flex; align-items: flex-end; cursor: pointer; font-size: 14px; }
+.cart-icon-wrapper { position: relative; margin-right: 5px; }
+.icon-cart { width: 38px; }
+.cart-badge { position: absolute; top: -5px; left: 15px; color: #f08804; font-weight: bold; font-size: 16px; }
+
+/* Layout principal del Carrito */
+.carrito-container {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 20px;
+    align-items: start;
+}
+
+/* Columna Izquierda: Lista */
+.carrito-lista {
+    background-color: white;
+    padding: 20px;
+    border-radius: 4px;
+}
+.carrito-lista h1 { font-size: 28px; font-weight: 400; margin-bottom: 5px; }
+.link-seguir { color: #007185; text-decoration: none; font-size: 14px; }
+.link-seguir:hover { color: #c45500; text-decoration: underline; }
+.divisor-principal { border: 0; height: 1px; background: #ddd; margin: 15px 0; }
+
+/* Items individuales del carrito */
+.cart-item {
+    display: flex;
+    gap: 20px;
+    padding: 15px 0;
+    border-bottom: 1px solid #ddd;
+}
+.item-emoji {
+    font-size: 60px;
+    background-color: #f8f8f8;
+    padding: 10px;
+    border-radius: 4px;
+    width: 100px;
+    text-align: center;
+}
+.item-detalles { flex-grow: 1; }
+.item-nombre { font-size: 18px; color: #0f1111; margin-bottom: 8px; }
+.item-precio { font-size: 18px; font-weight: bold; color: #B12704; margin-bottom: 10px; }
+.item-en-stock { color: #007600; font-size: 12px; margin-bottom: 10px; }
+
+.btn-eliminar {
+    background: none; border: none; color: #007185; cursor: pointer;
+    font-size: 14px; text-decoration: none;
+}
+.btn-eliminar:hover { color: #c45500; text-decoration: underline; }
+
+/* Mensaje carrito vacío */
+.carrito-vacio { text-align: center; padding: 40px; color: #555; font-size: 18px; }
+
+/* Columna Derecha: Resumen */
+.resumen-box {
+    background-color: white;
+    padding: 20px;
+    border-radius: 4px;
+}
+.checkout-info { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; }
+.icon-check-small { width: 16px; }
+.envio-gratis-text { color: #007185; font-size: 12px; }
+
+.subtotal-texto { font-size: 18px; font-weight: 400; margin-bottom: 20px; }
+.precio-final { font-weight: bold; }
+
+.btn-tramitar {
+    background-color: #ffd814; border: 1px solid #fcd200; width: 100%;
+    padding: 10px; border-radius: 8px; cursor: pointer; font-size: 14px; margin-bottom: 10px;
+}
+.btn-tramitar:hover { background-color: #f7ca00; }
+
+.btn-vaciar-cesta {
+    background-color: white; border: 1px solid #d5d9d9; width: 100%;
+    padding: 10px; border-radius: 8px; cursor: pointer; font-size: 14px;
+}
+.btn-vaciar-cesta:hover { background-color: #f7fafa; }

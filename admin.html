@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="admin.browserTitle">Amazon - Panel de Administración</title>
+    <link rel="stylesheet" href="./css/admin.css">
+    
+</head>
+<body>
+    <header class="adm-header">
+        <h1 data-i18n="admin.title">Panel de Administración</h1>
+        <div style="display:flex;gap:20px;align-items:center;">
+            <a href="index.html" data-i18n="admin.viewStore">← Ver tienda</a>
+            <a href="#" id="btnLogout" data-i18n="admin.logout">Cerrar sesión</a>
+        </div>
+    </header>
+
+    <div class="adm-body">
+        <div id="authWarn" class="auth-warn" style="display:none;" data-i18n="admin.authWarn">
+            Debes <a href="login.html">iniciar sesión</a> como administrador para usar este panel.
+        </div>
+
+        <div class="adm-top">
+            <h2 data-i18n="admin.products">Gestión de Productos</h2>
+            <button class="btn-new" id="btnNew" data-i18n="admin.newProduct">+ Nuevo producto</button>
+        </div>
+
+        <div id="globalMsg" class="msg"></div>
+        <div id="tableWrap"><p class="loading" data-i18n="admin.loading">Cargando productos...</p></div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h3 id="modalTitle" data-i18n="admin.modalNew">Nuevo Producto</h3>
+            <div id="modalMsg" class="msg"></div>
+            <div class="form-group">
+                <label data-i18n="admin.name">Nombre *</label>
+                <input type="text" id="fNombre" placeholder="Nombre del producto" data-i18n-placeholder="admin.name">
+            </div>
+            <div class="form-group">
+                <label data-i18n="admin.description">Descripción</label>
+                <textarea id="fDescripcion" placeholder="Descripción del producto" data-i18n-placeholder="admin.description"></textarea>
+            </div>
+            <div class="form-group">
+                <label data-i18n="admin.price">Precio (€) *</label>
+                <input type="number" id="fPrecio" min="0" step="0.01" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label data-i18n="admin.stock">Stock</label>
+                <input type="number" id="fStock" min="0" placeholder="0" data-i18n-placeholder="admin.stock">
+            </div>
+            <div class="form-group">
+                <label data-i18n="admin.image">Imagen (URL o emoji)</label>
+                <input type="text" id="fImagen" placeholder="https://... o 📦">
+            </div>
+            <div class="form-group">
+                <label data-i18n="admin.category">Categoría ID</label>
+                <input type="number" id="fCategoria" min="1" placeholder="1">
+            </div>
+            <div class="modal-btns">
+                <button class="btn-cancel" id="btnCancelModal" data-i18n="admin.cancel">Cancelar</button>
+                <button class="btn-save" id="btnSaveModal" data-i18n="admin.save">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/i18n.js"></script>
+    <script>
+        const API = 'http://127.0.0.1:8000/api';
+        const token    = localStorage.getItem('auth_token');
+        const authUser = JSON.parse(localStorage.getItem('auth_user') || 'null');
+
+        let editingId = null;
+        let products  = [];
+
+        // Logout
+        document.getElementById('btnLogout').addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (token) {
+                try { await fetch(`${API}/logout`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' } }); } catch(e) {}
+            }
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('auth_user');
+            window.location.href = 'index.html';
+        });
+
+        function showMsg(id, text, type) {
+            const el = document.getElementById(id);
+            el.textContent = text;
+            el.className = `msg ${type}`;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 4000);
+        }
+
+        // Load products
+        async function loadProducts() {
+            const wrap = document.getElementById('tableWrap');
+            try {
+                const res  = await fetch(`${API}/products`, { headers: { 'Accept': 'application/json' } });
+                products   = await res.json();
+                renderTable();
+            } catch(e) {
+                wrap.innerHTML = '<p class="loading" style="color:#c40000;">Error al cargar productos. ¿Está la API activa?</p>';
+            }
+        }
+
+        function renderTable() {
+            const wrap = document.getElementById('tableWrap');
+            const lang = typeof getCurrentLang === 'function' ? getCurrentLang() : 'es';
+            const t = TRANSLATIONS[lang] || TRANSLATIONS.es;
+
+            if (!products.length) { wrap.innerHTML = `<p class="loading">${t.admin.noProducts}</p>`; return; }
+            let html = `<table>
+                <thead><tr>
+                    <th>ID</th>
+                    <th>${t.admin.name}</th>
+                    <th>${t.admin.price}</th>
+                    <th>${t.admin.stock}</th>
+                    <th>${t.admin.category}</th>
+                    <th>Acciones</th>
+                </tr></thead><tbody>`;
+            products.forEach(p => {
+                html += `<tr>
+                    <td>#${p.id}</td>
+                    <td>${p.name || p.nombre || '—'}</td>
+                    <td><b>${parseFloat(p.price || p.precio || 0).toFixed(2)} €</b></td>
+                    <td>${p.stock ?? '—'}</td>
+                    <td><span class="badge badge-cat">${p.category_id || '—'}</span></td>
+                    <td>
+                        <button class="btn-edit" onclick="openEdit(${p.id})">✏️ ${t.admin.edit}</button>
+                        <button class="btn-del"  onclick="deleteProduct(${p.id})">🗑️ ${t.admin.delete}</button>
+                    </td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            wrap.innerHTML = html;
+        }
+
+        // Modal helpers
+        function openModal(title) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalOverlay').classList.add('active');
+            document.getElementById('modalMsg').style.display = 'none';
+        }
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            editingId = null;
+            ['fNombre','fDescripcion','fPrecio','fStock','fImagen','fCategoria'].forEach(id => document.getElementById(id).value = '');
+        }
+
+        document.getElementById('btnNew').addEventListener('click', () => {
+            const lang = typeof getCurrentLang === 'function' ? getCurrentLang() : 'es';
+            const t = TRANSLATIONS[lang] || TRANSLATIONS.es;
+            if (!token) { alert(t.admin.authWarn); return; }
+            editingId = null;
+            openModal(t.admin.modalNew);
+        });
+        document.getElementById('btnCancelModal').addEventListener('click', closeModal);
+        document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+
+        function openEdit(id) {
+            const lang = typeof getCurrentLang === 'function' ? getCurrentLang() : 'es';
+            const t = TRANSLATIONS[lang] || TRANSLATIONS.es;
+            if (!token) { alert(t.admin.authWarn); return; }
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+            editingId = id;
+            document.getElementById('fNombre').value     = p.name || p.nombre || '';
+            document.getElementById('fDescripcion').value= p.description || p.descripcion || '';
+            document.getElementById('fPrecio').value     = p.price || p.precio || '';
+            document.getElementById('fStock').value      = p.stock ?? '';
+            document.getElementById('fImagen').value     = p.image || p.imagen || '';
+            document.getElementById('fCategoria').value  = p.category_id || '';
+            openModal(t.admin.modalEdit);
+        }
+
+        document.getElementById('btnSaveModal').addEventListener('click', async () => {
+            if (!token) { alert('Inicia sesión primero.'); return; }
+
+            const nombre = document.getElementById('fNombre').value.trim();
+            const precio = document.getElementById('fPrecio').value;
+            if (!nombre || !precio) {
+                showMsg('modalMsg', 'Nombre y precio son obligatorios.', 'error');
+                return;
+            }
+
+            const body = {
+                name:        nombre,
+                description: document.getElementById('fDescripcion').value.trim(),
+                price:       parseFloat(precio),
+                stock:       parseInt(document.getElementById('fStock').value) || 0,
+                image:       document.getElementById('fImagen').value.trim(),
+                category_id: parseInt(document.getElementById('fCategoria').value) || null,
+            };
+
+            const url    = editingId ? `${API}/products/${editingId}` : `${API}/products`;
+            const method = editingId ? 'PUT' : 'POST';
+
+            try {
+                const res  = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showMsg('modalMsg', data.message || 'Error al guardar.', 'error');
+                    return;
+                }
+                showMsg('globalMsg', editingId ? 'Producto actualizado.' : 'Producto creado.', 'success');
+                closeModal();
+                loadProducts();
+            } catch(e) {
+                showMsg('modalMsg', 'Error de conexión.', 'error');
+            }
+        });
+
+        async function deleteProduct(id) {
+            const lang = typeof getCurrentLang === 'function' ? getCurrentLang() : 'es';
+            const t = TRANSLATIONS[lang] || TRANSLATIONS.es;
+            if (!token) { alert(t.admin.authWarn); return; }
+            if (!confirm(t.admin.confirmDelete)) return;
+            try {
+                const res = await fetch(`${API}/products/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+                });
+                if (res.status === 204 || res.ok) {
+                    showMsg('globalMsg', t.admin.successDeleted, 'success');
+                    loadProducts();
+                } else {
+                    const data = await res.json();
+                    showMsg('globalMsg', data.message || 'Error', 'error');
+                }
+            } catch(e) {
+                showMsg('globalMsg', t.admin.connError, 'error');
+            }
+        }
+
+        // Init
+        if (!token) document.getElementById('authWarn').style.display = 'block';
+        loadProducts();
+    </script>
+</body>
+</html>

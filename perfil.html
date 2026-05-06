@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="profile.browserTitle">Amazon - Mi Cuenta</title>
+    <link rel="stylesheet" href="./css/perfil.css">
+    
+</head>
+<body>
+    <header class="main-header">
+        <div class="nav-left">
+            <a href="index.html" class="logo-link">
+                <img src="img/amazon-logo.png" alt="Amazon Logo" class="amazon-logo">
+            </a>
+        </div>
+        <div class="nav-right" style="display:flex;align-items:center;gap:20px;">
+            <a href="index.html" style="color:white;font-size:13px;text-decoration:none;" data-i18n="nav.backToStore">← Volver a la tienda</a>
+            <a href="#" id="btnLogout" style="color:#f0c14b;font-size:13px;text-decoration:none;" data-i18n="nav.logout">Cerrar sesión</a>
+        </div>
+    </header>
+
+    <div class="perfil-body">
+        <div id="notLogged" class="not-logged" style="display:none;">
+            <p data-i18n="profile.notLogged">Debes iniciar sesión para ver tu cuenta.</p>
+            <a href="login.html" data-i18n="auth.loginLink">Iniciar sesión</a>
+        </div>
+
+        <div id="perfilContent">
+            <h1 data-i18n="profile.title">Mi cuenta</h1>
+
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="perfil" data-i18n="profile.profileTab">👤 Perfil</button>
+                <button class="tab-btn" data-tab="pedidos" data-i18n="profile.ordersTab">📦 Mis Pedidos</button>
+            </div>
+
+            <!-- PERFIL TAB -->
+            <div class="tab-panel active" id="tab-perfil">
+                <div class="card">
+                    <h2 data-i18n="profile.personalInfo">Información personal</h2>
+                    <div id="profileMsg" class="msg"></div>
+                    <form id="profileForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pName" data-i18n="profile.username">Nombre de usuario</label>
+                                <input type="text" id="pName">
+                            </div>
+                            <div class="form-group">
+                                <label for="pEmail" data-i18n="auth.email">Correo electrónico</label>
+                                <input type="email" id="pEmail">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pFirstName" data-i18n="profile.firstName">Nombre</label>
+                                <input type="text" id="pFirstName">
+                            </div>
+                            <div class="form-group">
+                                <label for="pLastName" data-i18n="profile.lastName">Apellidos</label>
+                                <input type="text" id="pLastName">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="pAddress" data-i18n="profile.address">Dirección de envío</label>
+                            <input type="text" id="pAddress">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pPhone" data-i18n="profile.phone">Teléfono</label>
+                                <input type="text" id="pPhone">
+                            </div>
+                            <div class="form-group">
+                                <label for="pAccount" data-i18n="profile.accountNum">Número de cuenta (IBAN)</label>
+                                <input type="text" id="pAccount">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-save" data-i18n="profile.saveBtn">Guardar cambios</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- PEDIDOS TAB -->
+            <div class="tab-panel" id="tab-pedidos">
+                <div id="ordersContainer"><p class="no-orders" data-i18n="profile.loadingOrders">Cargando pedidos...</p></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/i18n.js"></script>
+    <script>
+        const API      = 'http://127.0.0.1:8000/api';
+        const token    = localStorage.getItem('auth_token');
+        const authUser = JSON.parse(localStorage.getItem('auth_user') || 'null');
+
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+                if (btn.dataset.tab === 'pedidos') loadOrders();
+            });
+        });
+
+        // Logout
+        document.getElementById('btnLogout').addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (token) {
+                try { await fetch(`${API}/logout`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' } }); } catch(e) {}
+            }
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('auth_user');
+            window.location.href = 'index.html';
+        });
+
+        function showMsg(id, text, type) {
+            const el = document.getElementById(id);
+            el.textContent = text;
+            el.className   = `msg ${type}`;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 4000);
+        }
+
+        async function loadProfile() {
+            if (!token) {
+                document.getElementById('notLogged').style.display = 'block';
+                document.getElementById('perfilContent').style.display = 'none';
+                return;
+            }
+            try {
+                const res  = await fetch(`${API}/profile`, { headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' } });
+                const data = await res.json();
+                if (!res.ok) { return; }
+
+                const { user, customer } = data;
+                document.getElementById('pName').value      = user.name  || '';
+                document.getElementById('pEmail').value     = user.email || '';
+                document.getElementById('pFirstName').value = customer?.first_name    || '';
+                document.getElementById('pLastName').value  = customer?.last_name     || '';
+                document.getElementById('pAddress').value   = customer?.address       || '';
+                document.getElementById('pPhone').value     = customer?.phone         || '';
+                document.getElementById('pAccount').value   = customer?.account_number || '';
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const body = {
+                name:           document.getElementById('pName').value.trim(),
+                email:          document.getElementById('pEmail').value.trim(),
+                first_name:     document.getElementById('pFirstName').value.trim(),
+                last_name:      document.getElementById('pLastName').value.trim(),
+                address:        document.getElementById('pAddress').value.trim(),
+                phone:          document.getElementById('pPhone').value.trim(),
+                account_number: document.getElementById('pAccount').value.trim(),
+            };
+            try {
+                const res  = await fetch(`${API}/profile`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                const lang = typeof getCurrentLang === 'function' ? getCurrentLang() : 'es';
+                const t = TRANSLATIONS[lang] || TRANSLATIONS.es;
+
+                if (!res.ok) {
+                    showMsg('profileMsg', data.message || t.profile.updateError, 'error');
+                } else {
+                    localStorage.setItem('auth_user', JSON.stringify(data.user));
+                    showMsg('profileMsg', t.profile.updateSuccess, 'success');
+                }
+            } catch(e) {
+                showMsg('profileMsg', 'Error de conexión.', 'error');
+            }
+        });
+
+        async function loadOrders() {
+            const lang = typeof getCurrentLang === 'function' ? getCurrentLang() : 'es';
+            const t = TRANSLATIONS[lang] || TRANSLATIONS.es;
+            const container = document.getElementById('ordersContainer');
+            container.innerHTML = `<p class="no-orders">${t.profile.loadingOrders}</p>`;
+            try {
+                const res  = await fetch(`${API}/my-orders`, { headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' } });
+                const data = await res.json();
+                if (!res.ok || !data.orders.length) {
+                    container.innerHTML = `<p class="no-orders">${t.profile.noOrders}</p>`;
+                    return;
+                }
+                container.innerHTML = '';
+                data.orders.forEach(order => {
+                    const lang = typeof getCurrentLang === 'function' ? getCurrentLang() : 'es';
+                    const t = TRANSLATIONS[lang] || TRANSLATIONS.es;
+
+                    const date = new Date(order.created_at).toLocaleDateString(lang === 'es' ? 'es-ES' : (lang === 'ca' ? 'ca-ES' : 'en-US'), { day: '2-digit', month: 'long', year: 'numeric' });
+                    const statusMap = { 
+                        pending: t.checkout.pending || 'Pendiente', 
+                        completed: t.checkout.completed || 'Completado', 
+                        cancelled: t.checkout.cancelled || 'Cancelado' 
+                    };
+                    const statusClass = { pending: 'pending', completed: 'completed', cancelled: 'cancelled' };
+                    const itemsList = order.items?.map(i => `${t.profile.items.split(' ')[0] || 'Producto'} #${i.product_id} × ${i.quantity}`).join(', ') || '—';
+
+                    const div = document.createElement('div');
+                    div.className = 'order-item';
+                    div.innerHTML = `
+                        <div class="order-header">
+                            <div>
+                                <span class="order-id">${t.profile.order} #${order.id}</span>
+                                <span class="order-date"> · ${date}</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <span class="badge-status badge-${statusClass[order.status] || 'pending'}">${statusMap[order.status] || order.status}</span>
+                                <span class="order-total">${parseFloat(order.total_amount).toFixed(2)} €</span>
+                            </div>
+                        </div>
+                        <div class="order-items-list">${t.profile.items}: ${itemsList}</div>
+                    `;
+                    container.appendChild(div);
+                });
+            } catch(e) {
+                container.innerHTML = '<p class="no-orders" style="color:#c40000;">Error al cargar pedidos.</p>';
+            }
+        }
+
+        window.addEventListener('langChanged', () => {
+            loadProfile();
+            if (document.querySelector('.tab-btn[data-tab="pedidos"]').classList.contains('active')) {
+                loadOrders();
+            }
+        });
+
+        loadProfile();
+
+        // Check for ?tab=pedidos
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('tab') === 'pedidos') {
+            const btn = document.querySelector('.tab-btn[data-tab="pedidos"]');
+            if (btn) btn.click();
+        }
+    </script>
+</body>
+</html>
